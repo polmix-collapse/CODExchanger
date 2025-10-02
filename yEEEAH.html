@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COD Banking System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .currency-name {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .login-section, .user-section, .transfer-section, .admin-section, .users-section {
+            padding: 25px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .balance {
+            font-size: 2em;
+            font-weight: bold;
+            color: #27ae60;
+        }
+
+        input, select, button {
+            padding: 12px;
+            margin: 5px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        button {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .admin-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .danger-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .transfer-btn {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .admin-section {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+
+        .users-section {
+            background: #e8f4fd;
+            border-left: 4px solid #3498db;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #27ae60;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.error {
+            background: #e74c3c;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .user-card {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            text-align: center;
+            position: relative;
+        }
+
+        .user-card.admin {
+            border-color: #ffc107;
+            background: #fffdf7;
+        }
+
+        .user-balance {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #27ae60;
+            margin-top: 8px;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .login-form {
+            max-width: 400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .login-form input {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .register-link {
+            margin-top: 15px;
+            color: #3498db;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .admin-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .admin-control-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .reset-section {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8d7da;
+            border-radius: 8px;
+            border-left: 4px solid #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>COD Banking System</h1>
+            <div class="currency-name">Цифровая валюта КОД (COD)</div>
+        </div>
+
+        <!-- Секция входа -->
+        <div class="login-section" id="loginSection">
+            <div class="login-form">
+                <h3>Вход в систему</h3>
+                <input type="text" id="loginUsername" placeholder="Имя пользователя" value="government">
+                <input type="password" id="loginPassword" placeholder="Пароль" value="gov2024">
+                <button onclick="login()">Войти</button>
+                <div class="register-link" onclick="showRegister()">Нет аккаунта? Зарегистрироваться</div>
+                
+                <div class="reset-section">
+                    <h4>🔧 Если пароль не работает:</h4>
+                    <button class="reset-btn" onclick="resetSystem()">Сбросить систему к начальному состоянию</button>
+                    <p style="font-size: 0.9em; margin-top: 10px; color: #666;">
+                        Это удалит всех пользователей кроме government и сбросит пароль на "gov2024"
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Секция регистрации -->
+        <div class="login-section hidden" id="registerSection">
+            <div class="login-form">
+                <h3>Регистрация</h3>
+                <input type="text" id="registerUsername" placeholder="Придумайте имя пользователя">
+                <input type="password" id="registerPassword" placeholder="Придумайте надежный пароль">
+                <button onclick="register()">Зарегистрироваться</button>
+                <div class="register-link" onclick="showLogin()">Уже есть аккаунт? Войти</div>
+            </div>
+        </div>
+
+        <!-- Основной интерфейс (скрыт до входа) -->
+        <div id="mainInterface" class="hidden">
+            <div class="user-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div>
+                        <h3 id="currentUserName">Пользователь</h3>
+                        <p id="currentUserId">ID: </p>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">Выйти</button>
+                </div>
+                
+                <div class="user-info">
+                    <div>
+                        <h4>Ваш баланс:</h4>
+                    </div>
+                    <div class="balance" id="currentBalance">0 COD</div>
+                </div>
+            </div>
+
+            <div class="transfer-section">
+                <h3>Перевод COD</h3>
+                <div>
+                    <select id="recipientSelect">
+                        <!-- Список пользователей заполнится JavaScript -->
+                    </select>
+                    <input type="number" id="transferAmount" placeholder="Сумма COD" min="1">
+                    <button class="transfer-btn" onclick="transferCOD()">Перевести</button>
+                </div>
+            </div>
+
+            <!-- Секция списка пользователей -->
+            <div class="users-section">
+                <h3>Балансы всех пользователей</h3>
+                <div class="users-grid" id="usersGrid">
+                    <!-- Список пользователей заполнится JavaScript -->
+                </div>
+            </div>
+
+            <!-- Панель администратора (только для government) -->
+            <div class="admin-section hidden" id="adminSection">
+                <h3>🔒 Панель правительства</h3>
+                <div class="admin-controls">
+                    <div class="admin-control-row">
+                        <input type="number" id="adminAmount" placeholder="Сумма для добавления" min="1">
+                        <button class="admin-btn" onclick="addCOD()">Добавить COD</button>
+                    </div>
+                    <div class="admin-control-row">
+                        <button class="admin-btn" onclick="distributeCOD()">Рассылка по 100 COD всем</button>
+                    </div>
+                    <div class="admin-control-row">
+                        <input type="text" id="deleteUsername" placeholder="Имя пользователя для удаления">
+                        <button class="danger-btn" onclick="deleteUser()">🗑️ Удалить пользователя</button>
+                    </div>
+                    <div class="admin-control-row">
+                        <button class="reset-btn" onclick="resetSystem()">🔄 Сбросить систему</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">Операция выполнена успешно!</div>
+
+    <script>
+        // Ключи для localStorage
+        const USERS_KEY = 'cod_banking_users';
+        const SESSION_KEY = 'cod_banking_session';
+
+        // Функция для полного сброса системы
+        function resetSystem() {
+            if (confirm('Вы уверены, что хотите сбросить систему? Все пользователи (кроме government) и их балансы будут удалены!')) {
+                // Создаем чистую систему только с government
+                const cleanUsers = {
+                    'government': {
+                        name: 'government',
+                        balance: 1000000,
+                        password: 'gov2024', // Простой пароль для тестирования
+                        isAdmin: true
+                    }
+                };
+                
+                // Сохраняем чистую систему
+                localStorage.setItem(USERS_KEY, JSON.stringify(cleanUsers));
+                localStorage.removeItem(SESSION_KEY);
+                
+                // Перезагружаем страницу
+                location.reload();
+            }
+        }
+
+        // Функция для получения пользователей из localStorage
+        function getUsers() {
+            const stored = localStorage.getItem(USERS_KEY);
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                // Проверяем, есть ли government с правильным паролем
+                if (parsed.government && parsed.government.password === 'gov2024') {
+                    return parsed;
+                } else {
+                    // Если пароль неправильный, сбрасываем систему
+                    resetSystem();
+                    return getUsers(); // Рекурсивно вызываем снова после сброса
+                }
+            } else {
+                // Инициализация только government аккаунта
+                const initialUsers = {
+                    'government': {
+                        name: 'government',
+                        balance: 1000000,
+                        password: 'gov2024',
+                        isAdmin: true
+                    }
+                };
+                saveUsers(initialUsers);
+                return initialUsers;
+            }
+        }
+
+        // Функция для сохранения пользователей в localStorage
+        function saveUsers(users) {
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        }
+
+        let users = getUsers();
+        let currentUser = null;
+
+        // Инициализация при загрузке
+        function initialize() {
+            // Проверяем, есть ли сохраненная сессия
+            const savedSession = localStorage.getItem(SESSION_KEY);
+            if (savedSession) {
+                const session = JSON.parse(savedSession);
+                if (users[session.username] && users[session.username].password === session.password) {
+                    currentUser = session.username;
+                    showMainInterface();
+                    return;
+                }
+            }
+            showLoginInterface();
+        }
+
+        // Показать интерфейс входа
+        function showLoginInterface() {
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('registerSection').classList.add('hidden');
+            document.getElementById('mainInterface').classList.add('hidden');
+        }
+
+        // Показать интерфейс регистрации
+        function showRegister() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('registerSection').classList.remove('hidden');
+        }
+
+        // Показать интерфейс входа из регистрации
+        function showLogin() {
+            document.getElementById('registerSection').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+        }
+
+        // Показать основной интерфейс
+        function showMainInterface() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('registerSection').classList.add('hidden');
+            document.getElementById('mainInterface').classList.remove('hidden');
+            updateUI();
+        }
+
+        // Вход в систему
+        function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                showNotification('Введите имя пользователя и пароль!', 'error');
+                return;
+            }
+
+            if (!users[username]) {
+                showNotification('Пользователь не найден!', 'error');
+                return;
+            }
+
+            if (users[username].password !== password) {
+                showNotification('Неверный пароль!', 'error');
+                return;
+            }
+
+            currentUser = username;
+            
+            // Сохраняем сессию
+            const session = {
+                username: username,
+                password: password,
+                loginTime: new Date().toISOString()
+            };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+            
+            showMainInterface();
+            showNotification(`Добро пожаловать, ${username}!`);
+            
+            // Очищаем поля входа
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        // Регистрация нового пользователя
+        function register() {
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+
+            if (!username || !password) {
+                showNotification('Заполните все поля!', 'error');
+                return;
+            }
+
+            if (username.length < 3) {
+                showNotification('Имя пользователя должно быть не менее 3 символов!', 'error');
+                return;
+            }
+
+            if (password.length < 8) {
+                showNotification('Пароль должен быть не менее 8 символов!', 'error');
+                return;
+            }
+
+            if (users[username]) {
+                showNotification('Пользователь с таким именем уже существует!', 'error');
+                return;
+            }
+
+            // Создаем нового пользователя
+            users[username] = {
+                name: username,
+                balance: 0,
+                password: password,
+                isAdmin: false
+            };
+
+            // Сохраняем в localStorage
+            saveUsers(users);
+
+            showNotification(`Пользователь ${username} успешно зарегистрирован! Теперь вы можете войти.`);
+            showLogin();
+            
+            // Очищаем поля регистрации
+            document.getElementById('registerUsername').value = '';
+            document.getElementById('registerPassword').value = '';
+        }
+
+        // Выход из системы
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem(SESSION_KEY);
+            showLoginInterface();
+            showNotification('Вы вышли из системы');
+        }
+
+        // Обновление интерфейса
+        function updateUI() {
+            const user = users[currentUser];
+            
+            // Обновляем информацию о текущем пользователе
+            document.getElementById('currentUserName').textContent = user.name;
+            document.getElementById('currentUserId').textContent = `ID: ${currentUser}`;
+            document.getElementById('currentBalance').textContent = `${user.balance} COD`;
+            
+            // Обновляем список получателей
+            updateRecipientSelect();
+            
+            // Обновляем список всех пользователей
+            updateUsersGrid();
+            
+            // Показываем/скрываем панель администратора
+            const adminSection = document.getElementById('adminSection');
+            if (user.isAdmin) {
+                adminSection.classList.remove('hidden');
+            } else {
+                adminSection.classList.add('hidden');
+            }
+        }
+
+        // Обновление списка получателей
+        function updateRecipientSelect() {
+            const select = document.getElementById('recipientSelect');
+            select.innerHTML = '<option value="">Выберите получателя</option>';
+            
+            for (const userId in users) {
+                if (userId !== currentUser) {
+                    const option = document.createElement('option');
+                    option.value = userId;
+                    option.textContent = `${users[userId].name} - ${users[userId].balance} COD`;
+                    select.appendChild(option);
+                }
+            }
+        }
+
+        // Обновление сетки пользователей
+        function updateUsersGrid() {
+            const grid = document.getElementById('usersGrid');
+            grid.innerHTML = '';
+            
+            for (const userId in users) {
+                const user = users[userId];
+                const card = document.createElement('div');
+                card.className = `user-card ${user.isAdmin ? 'admin' : ''}`;
+                
+                let deleteButton = '';
+                if (currentUser === 'government' && userId !== 'government') {
+                    deleteButton = `<button class="delete-btn" onclick="deleteUserFromCard('${userId}')">×</button>`;
+                }
+                
+                card.innerHTML = `
+                    ${deleteButton}
+                    <strong>${user.name}</strong>
+                    <div class="user-balance">${user.balance} COD</div>
+                    ${user.isAdmin ? '<div style="color: #ffc107; margin-top: 5px;">🔒 Администратор</div>' : ''}
+                `;
+                
+                grid.appendChild(card);
+            }
+        }
+
+        // Перевод COD
+        function transferCOD() {
+            const recipientId = document.getElementById('recipientSelect').value;
+            const amount = parseInt(document.getElementById('transferAmount').value);
+            
+            if (!recipientId) {
+                showNotification('Выберите получателя!', 'error');
+                return;
+            }
+            
+            if (!amount || amount <= 0) {
+                showNotification('Введите корректную сумму!', 'error');
+                return;
+            }
+            
+            if (users[currentUser].balance < amount) {
+                showNotification('Недостаточно COD на балансе!', 'error');
+                return;
+            }
+            
+            // Выполняем перевод
+            users[currentUser].balance -= amount;
+            users[recipientId].balance += amount;
+            
+            // Сохраняем изменения
+            saveUsers(users);
+            
+            updateUI();
+            showNotification(`Успешно переведено ${amount} COD пользователю ${recipientId}`);
+            
+            // Очищаем поле суммы
+            document.getElementById('transferAmount').value = '';
+        }
+
+        // Добавление COD (только для администратора)
+        function addCOD() {
+            if (!users[currentUser].isAdmin) {
+                showNotification('Доступ запрещен!', 'error');
+                return;
+            }
+            
+            const amount = parseInt(document.getElementById('adminAmount').value);
+            
+            if (!amount || amount <= 0) {
+                showNotification('Введите корректную сумму!', 'error');
+                return;
+            }
+            
+            users[currentUser].balance += amount;
+            saveUsers(users);
+            updateUI();
+            showNotification(`Добавлено ${amount} COD на счет правительства`);
+            
+            document.getElementById('adminAmount').value = '';
+        }
+
+        // Рассылка COD всем пользователям
+        function distributeCOD() {
+            if (!users[currentUser].isAdmin) {
+                showNotification('Доступ запрещен!', 'error');
+                return;
+            }
+            
+            const amount = 100;
+            let distributedCount = 0;
+            let totalDistributed = 0;
+            
+            for (const userId in users) {
+                if (!users[userId].isAdmin) {
+                    users[userId].balance += amount;
+                    distributedCount++;
+                    totalDistributed += amount;
+                }
+            }
+            
+            saveUsers(users);
+            updateUI();
+            showNotification(`Рассылка выполнена! ${distributedCount} пользователей получили по ${amount} COD (всего: ${totalDistributed} COD)`);
+        }
+
+        // Удаление пользователя (только для администратора)
+        function deleteUser() {
+            if (!users[currentUser].isAdmin) {
+                showNotification('Доступ запрещен!', 'error');
+                return;
+            }
+            
+            const username = document.getElementById('deleteUsername').value;
+            
+            if (!username) {
+                showNotification('Введите имя пользователя!', 'error');
+                return;
+            }
+            
+            if (!users[username]) {
+                showNotification('Пользователь не найден!', 'error');
+                return;
+            }
+            
+            if (username === 'government') {
+                showNotification('Нельзя удалить аккаунт правительства!', 'error');
+                return;
+            }
+            
+            if (confirm(`Вы уверены, что хотите удалить пользователя ${username}? Все его COD будут утеряны!`)) {
+                delete users[username];
+                saveUsers(users);
+                updateUI();
+                showNotification(`Пользователь ${username} успешно удален!`);
+                document.getElementById('deleteUsername').value = '';
+            }
+        }
+
+        // Удаление пользователя из карточки
+        function deleteUserFromCard(username) {
+            if (!users[currentUser].isAdmin || currentUser !== 'government') {
+                showNotification('Доступ запрещен!', 'error');
+                return;
+            }
+            
+            if (username === 'government') {
+                showNotification('Нельзя удалить аккаунт правительства!', 'error');
+                return;
+            }
+            
+            if (confirm(`Вы уверены, что хотите удалить пользователя ${username}? Все его COD будут утеряны!`)) {
+                delete users[username];
+                saveUsers(users);
+                updateUI();
+                showNotification(`Пользователь ${username} успешно удален!`);
+            }
+        }
+
+        // Показать уведомление
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            
+            if (type === 'error') {
+                notification.classList.add('error');
+            } else {
+                notification.classList.remove('error');
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+
+        // Инициализация при загрузке
+        window.onload = initialize;
+    </script>
+</body>
+</html>
